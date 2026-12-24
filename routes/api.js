@@ -9,6 +9,9 @@ dotenv.config();
 
 const router = express.Router();
 
+// Visitor text goes into an HTML email, so it is escaped first.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 // ✅ Get only visible skills
 router.get('/skills', async (req, res) => {
   try {
@@ -44,13 +47,13 @@ router.post('/contact', async (req, res) => {
     const mailOptions = {
       from: `"Portfolio Contact" <${process.env.CONTACT_EMAIL}>`,
       to: process.env.CONTACT_EMAIL,
-      subject: `📬 New Message from ${name}`,
+      subject: `📬 New Message from ${String(name).replace(/[\r\n]+/g, ' ')}`,
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px;">
           <h2 style="color: #7F5AF0;">You've received a new contact form submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Message:</strong><br/>${message.replace(/\n/g, '<br/>')}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Message:</strong><br/>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>
           <hr/>
           <p style="font-size: 0.85em; color: #888;">This message was sent from your portfolio contact form.</p>
         </div>

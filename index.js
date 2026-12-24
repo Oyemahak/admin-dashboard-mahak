@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import adminRoutes from './routes/adminRoutes.js';
 import apiRoutes from './routes/api.js';
+import requireAdmin from './middleware/requireAdmin.js';
 
 dotenv.config();
 
@@ -36,8 +37,9 @@ mongoose
   .catch((err) => console.error('❌ MongoDB connection error:', err));
 
 // Routes
-app.use('/', adminRoutes);
+// /api stays public for the portfolio. Everything after it needs a login.
 app.use('/api', apiRoutes);
+app.use(requireAdmin, adminRoutes);
 
 // Start server
 app.listen(PORT, () => {
